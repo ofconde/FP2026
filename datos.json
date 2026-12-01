@@ -1,20 +1,20 @@
 {
   "fecha_actualizacion": "2026-11-27 23:02:22",
   "total": {
-    "monto": 118871.9,
-    "creditos": 1148,
-    "porcentaje": 55.5,
+    "monto": 118772.2,
+    "creditos": 1147,
+    "porcentaje": 55.4,
     "meta": 214300.0,
-    "falta": 95428.1,
+    "falta": 95527.8,
     "meses_restantes": 1,
-    "promedio_mensual": 10806.5,
-    "necesario_por_mes": 95428.1,
+    "promedio_mensual": 10797.5,
+    "necesario_por_mes": 95527.8,
     "ritmo_ok": false,
     "ultimo_mes": 11,
     "meta_cuatrimestral": 80066.7,
-    "monto_cuatrimestral": 62670.3,
-    "creditos_cuatrimestral": 552,
-    "porcentaje_cuatrimestral": 78.3,
+    "monto_cuatrimestral": 62570.6,
+    "creditos_cuatrimestral": 551,
+    "porcentaje_cuatrimestral": 78.1,
     "cuatrimestre_iniciado": true,
     "cuatrimestre_desde": "2026-07-01",
     "cuatrimestre_hasta": "2026-10-31"
@@ -156,21 +156,21 @@
     {
       "codigo": "RN",
       "nombre": "Río Negro",
-      "monto": 5281.9,
-      "cantidad": 58,
+      "monto": 5182.2,
+      "cantidad": 57,
       "meta_anual": 15000.0,
-      "diferencia": -9718.1,
-      "porcentaje": 35.2,
+      "diferencia": -9817.8,
+      "porcentaje": 34.5,
       "estado": "rojo",
       "icono": "🔴",
-      "mensaje": "Cumplimiento anual 35%",
+      "mensaje": "Cumplimiento anual 34%",
       "meta_cuatrimestral": 5000.0,
-      "monto_cuatrimestral": 3128.2,
-      "cantidad_cuatrimestral": 30,
-      "porcentaje_cuatrimestral": 62.6,
+      "monto_cuatrimestral": 3028.5,
+      "cantidad_cuatrimestral": 29,
+      "porcentaje_cuatrimestral": 60.6,
       "estado_cuatrimestral": "amarillo",
       "icono_cuatrimestral": "🟡",
-      "mensaje_cuatrimestral": "Cumplimiento cuatrimestral 63%"
+      "mensaje_cuatrimestral": "Cumplimiento cuatrimestral 61%"
     },
     {
       "codigo": "CT",
@@ -516,8 +516,8 @@
     {
       "mes": 10,
       "nombre": "Octubre",
-      "monto": 22870.5,
-      "cantidad": 185
+      "monto": 22770.8,
+      "cantidad": 184
     },
     {
       "mes": 11,
@@ -7759,16 +7759,16 @@
     {
       "codigo": "RN",
       "nombre": "Río Negro",
-      "monto": 5281.9,
-      "cantidad": 58,
+      "monto": 5182.2,
+      "cantidad": 57,
       "meta_anual": 15000.0,
-      "porcentaje": 35.2,
+      "porcentaje": 34.5,
       "meta_cuatrimestral": 5000.0,
-      "monto_cuatrimestral": 3128.2,
-      "cantidad_cuatrimestral": 30,
-      "porcentaje_cuatrimestral": 62.6,
+      "monto_cuatrimestral": 3028.5,
+      "cantidad_cuatrimestral": 29,
+      "porcentaje_cuatrimestral": 60.6,
       "estado_cuatrimestral": "amarillo",
-      "mensaje_cuatrimestral": "Cumplimiento cuatrimestral 63%",
+      "mensaje_cuatrimestral": "Cumplimiento cuatrimestral 61%",
       "items": [
         {
           "denominacion": "2025-CR-RN-002928",
@@ -7846,17 +7846,6 @@
           "sublinea": "Programatica",
           "programa": "Triple Impacto",
           "tipo_contragarantia": "Garantia SGR / FPG - CASFOG Serie V (ARGENPYMES SGR)"
-        },
-        {
-          "denominacion": "2025-CR-RN-002770",
-          "razon_social": "SAPAC S.A.",
-          "fecha_resolucion": "2026-10-21",
-          "usuario_resolucion": "Rodriguez, Esteban Manuel",
-          "importe": 99.7,
-          "linea": "2025 - Programática",
-          "sublinea": "Programatica",
-          "programa": "Financiamiento Verde",
-          "tipo_contragarantia": "Garantia SGR / FPG - FOGARIO"
         },
         {
           "denominacion": "2025-CR-RN-002760",
