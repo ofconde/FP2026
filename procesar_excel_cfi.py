@@ -364,6 +364,57 @@ def build_json(por_provincia, por_mes, fecha_max):
     }
 
 
+def aplicar_metas(datos: dict, metas: dict[str, dict[str, float]]) -> dict:
+    """Pone en datos.json las metas que vienen de SIGI ({"BA": {"anual": 34000.0, "cuatrimestral": 11333.3}, ...},
+    en millones) en lugar de las fijas de este archivo, y recalcula lo que depende de ellas: porcentaje, diferencia
+    y semáforo de cada provincia, y en "total" la meta, lo que falta, el ritmo necesario y los porcentajes.
+    Una provincia que no venga en `metas` conserva la que ya tenía. Modifica `datos` y lo devuelve."""
+    for clave in ("provincias", "detalles"):
+        for fila in datos.get(clave) or []:
+            meta = metas.get(fila.get("codigo"))
+            if not meta:
+                continue
+            monto = float(fila.get("monto") or 0)
+            meta_anual = round1(float(meta["anual"]))
+            pct = round1((monto / meta_anual) * 100 if meta_anual else 0)
+            fila["meta_anual"] = meta_anual
+            fila["porcentaje"] = pct
+            if "diferencia" in fila:
+                fila["diferencia"] = round1(monto - meta_anual)
+            if "estado" in fila:
+                fila["estado"], fila["icono"], fila["mensaje"] = estado_anual(pct, monto)
+
+            monto_c = float(fila.get("monto_cuatrimestral") or 0)
+            meta_c = round1(float(meta["cuatrimestral"]))
+            pct_c = round1((monto_c / meta_c) * 100 if meta_c else 0)
+            estado_c, icono_c, mensaje_c = estado_cuatrimestral(pct_c, monto_c)
+            fila["meta_cuatrimestral"] = meta_c
+            fila["porcentaje_cuatrimestral"] = pct_c
+            fila["estado_cuatrimestral"] = estado_c
+            fila["mensaje_cuatrimestral"] = mensaje_c
+            if "icono_cuatrimestral" in fila:
+                fila["icono_cuatrimestral"] = icono_c
+
+    provincias = datos.get("provincias") or []
+    total = datos.setdefault("total", {})
+    monto_total = float(total.get("monto") or 0)
+    monto_cuatri = float(total.get("monto_cuatrimestral") or 0)
+    meta_total = round1(sum(float(f.get("meta_anual") or 0) for f in provincias))
+    meta_cuatri = round1(sum(float(f.get("meta_cuatrimestral") or 0) for f in provincias))
+    meses_restantes = int(total.get("meses_restantes") or 0)
+    falta = round1(meta_total - monto_total)
+    necesario = round1(falta / meses_restantes if meses_restantes else 0)
+    promedio = float(total.get("promedio_mensual") or 0)
+    total["meta"] = meta_total
+    total["falta"] = falta
+    total["necesario_por_mes"] = necesario
+    total["ritmo_ok"] = promedio >= necesario if meses_restantes else True
+    total["porcentaje"] = round1((monto_total / meta_total) * 100 if meta_total else 0)
+    total["meta_cuatrimestral"] = meta_cuatri
+    total["porcentaje_cuatrimestral"] = round1((monto_cuatri / meta_cuatri) * 100 if meta_cuatri else 0)
+    return datos
+
+
 def main():
     archivo = buscar_excel_mas_reciente()
     if not archivo:

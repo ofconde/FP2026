@@ -23,6 +23,7 @@ from procesar_excel_cfi import (
     CODIGOS_VALIDOS,
     CUATRI_DESDE,
     CUATRI_HASTA,
+    aplicar_metas,
     build_json,
     extraer_codigo,
     round1,
@@ -189,6 +190,49 @@ def fetch_exclusiones_sigi(base_url: str, api_key: str) -> set[str]:
     return excluidos
 
 
+def fetch_metas_sigi(base_url: str, api_key: str) -> dict[str, dict[str, float]]:
+    """Metas FP2026 vigentes en SIGI (Admin → Metas FP2026), en millones de pesos:
+    {"BA": {"anual": 34000.0, "cuatrimestral": 11333.3}, ...}. SIGI es la fuente: las de procesar_excel_cfi quedan
+    solo como respaldo. Falla (RuntimeError) si SIGI no responde o la respuesta no trae las 23 provincias con
+    montos válidos; quien llama decide qué hacer."""
+    url = f"{base_url.rstrip('/')}/api/sigi/fp2026-metas"
+    req = request.Request(url, headers={"X-API-Key": api_key, "Accept": "application/json"}, method="GET")
+    try:
+        with request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except error.HTTPError as exc:
+        raise RuntimeError(f"HTTP {exc.code} consultando metas en SIGI ({url})") from exc
+    except (error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"No se pudieron leer las metas de SIGI ({url}): {exc}") from exc
+    crudas = data.get("metas") if isinstance(data, dict) else None
+    if not isinstance(crudas, dict):
+        raise RuntimeError(f"Respuesta de metas de SIGI sin el bloque 'metas' ({url})")
+    metas: dict[str, dict[str, float]] = {}
+    for codigo in CODIGOS_VALIDOS:
+        fila = crudas.get(codigo) or {}
+        try:
+            anual, cuatri = float(fila["anual"]), float(fila["cuatrimestral"])
+        except (KeyError, TypeError, ValueError):
+            raise RuntimeError(f"Metas de SIGI: falta o es inválida la provincia {codigo}")
+        if anual <= 0 or cuatri <= 0:
+            raise RuntimeError(f"Metas de SIGI: meta no positiva para {codigo} ({anual} / {cuatri})")
+        metas[codigo] = {"anual": anual, "cuatrimestral": cuatri}
+    print(f"Metas SIGI ({data.get('generado', '?')}): {len(metas)} provincias, "
+          f"total anual ${round1(sum(m['anual'] for m in metas.values()))}M")
+    return metas
+
+
+def metas_de_datos_previos(datos_previos: dict | None) -> dict[str, dict[str, float]]:
+    """Las metas que ya estaban publicadas en datos.json, para no pisarlas si SIGI no responde."""
+    metas: dict[str, dict[str, float]] = {}
+    for fila in (datos_previos or {}).get("provincias") or []:
+        try:
+            metas[fila["codigo"]] = {"anual": float(fila["meta_anual"]), "cuatrimestral": float(fila["meta_cuatrimestral"])}
+        except (KeyError, TypeError, ValueError):
+            continue
+    return metas
+
+
 def unique_key(item: dict[str, Any]) -> tuple[str, str, str, float, str]:
     return (
         str(item.get("denominacionSolicitud") or "").strip().upper(),
@@ -315,11 +359,23 @@ def main() -> int:
     datos = build_json(por_provincia, por_mes, fecha_max)
 
     data_path = Path("datos.json")
+    datos_previos = None
     if data_path.exists():
         try:
             datos_previos = json.loads(data_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             datos_previos = None
+
+    # Metas: las de SIGI. Si SIGI no responde, se dejan las que ya estaban publicadas y se avisa del error
+    # (anotación ::error:: en el run de GitHub Actions); los montos se actualizan igual.
+    try:
+        metas = fetch_metas_sigi(sigi_url, sigi_key)
+    except RuntimeError as exc:
+        print(f"::error title=Metas de SIGI::{exc}. Se mantienen las metas publicadas anteriormente.", file=sys.stderr)
+        metas = metas_de_datos_previos(datos_previos)
+    aplicar_metas(datos, metas)
+
+    if datos_previos is not None:
         if datos_previos == datos:
             print("Sin cambios en datos.json; no se regeneran reportes.")
             return 0
