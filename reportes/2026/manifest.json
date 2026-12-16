@@ -61,15 +61,15 @@
       "updated_at": "2026-12-13 17:53:26"
     },
     {
-      "codigo": "SE",
-      "nombre": "Santiago del Estero",
-      "filename": "SE-santiago-del-estero.pdf",
-      "updated_at": "2026-12-13 17:53:26"
-    },
-    {
       "codigo": "TU",
       "nombre": "Tucumán",
       "filename": "TU-tucuman.pdf",
+      "updated_at": "2026-12-13 17:53:26"
+    },
+    {
+      "codigo": "SE",
+      "nombre": "Santiago del Estero",
+      "filename": "SE-santiago-del-estero.pdf",
       "updated_at": "2026-12-13 17:53:26"
     },
     {
