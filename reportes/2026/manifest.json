@@ -97,15 +97,15 @@
       "updated_at": "2026-12-17 21:39:02"
     },
     {
-      "codigo": "CA",
-      "nombre": "Catamarca",
-      "filename": "CA-catamarca.pdf",
-      "updated_at": "2026-12-17 21:39:02"
-    },
-    {
       "codigo": "JU",
       "nombre": "Jujuy",
       "filename": "JU-jujuy.pdf",
+      "updated_at": "2026-12-17 21:39:02"
+    },
+    {
+      "codigo": "CA",
+      "nombre": "Catamarca",
+      "filename": "CA-catamarca.pdf",
       "updated_at": "2026-12-17 21:39:02"
     },
     {
